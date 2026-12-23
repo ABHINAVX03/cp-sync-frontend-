@@ -5,7 +5,6 @@ import {
   getLoginUrl,
   isLoggedIn,
   clearToken,
-  getUserEmail,
   isAdmin as checkIsAdmin,
 } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -16,7 +15,6 @@ export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const loggedIn = isLoggedIn();
-  const userEmail = getUserEmail();
   const isAdmin = checkIsAdmin();
 
   useEffect(() => {

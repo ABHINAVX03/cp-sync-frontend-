@@ -23,7 +23,13 @@ export default function ContestCard({ contest, index = 0 }) {
   }, []);
 
   const timeFromNow = getTimeFromNow(contest.startTime);
-  const isSoon = new Date(contest.startTime) - now < 86400000 * 2;
+  const diff = new Date(contest.startTime) - now;
+  const isSoon = diff >= 0 && diff < 86400000 * 2;
+  const safeUrl =
+    typeof contest.url === "string" &&
+    (contest.url.startsWith("https://") || contest.url.startsWith("http://"))
+      ? contest.url
+      : "#";
 
   return (
     <motion.div
@@ -96,7 +102,7 @@ export default function ContestCard({ contest, index = 0 }) {
               </div>
 
               <a
-                href={contest.url}
+                href={safeUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium border border-border text-muted-foreground hover:text-foreground hover:border-primary/40 hover:bg-secondary transition-all duration-150"

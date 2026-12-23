@@ -21,7 +21,7 @@ export default class ErrorBoundary extends Component {
           <div className="mb-4 text-6xl">⚠️</div>
           <h1 className="text-3xl font-black mb-2">Something went wrong</h1>
           <p className="text-muted-foreground mb-6 max-w-md">
-            {this.state.error?.message || "An unexpected error occurred."}
+            An unexpected error occurred. Please reload the page and try again.
           </p>
           <button
             onClick={() => window.location.reload()}

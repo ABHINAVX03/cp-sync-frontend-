@@ -13,33 +13,35 @@ export default function LandingPage() {
   const error = searchParams.get("error");
   const [dismissed, setDismissed] = useState(false);
 
+  const errorMessage =
+    error === "not_approved"
+      ? "Your account hasn't been approved yet. If you've already requested access, we'll activate it soon. Otherwise, request access below."
+      : error
+        ? "Sign-in could not be completed. Please try again."
+        : null;
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
+      {errorMessage && !dismissed && (
+        <div className="mx-auto w-full max-w-2xl px-6 pt-4">
+          <div className="rounded-xl border border-yellow-500/30 bg-yellow-500/10 px-5 py-4 flex items-center justify-between gap-3 text-sm text-yellow-300">
+            <p>{errorMessage}</p>
+            <button
+              onClick={() => setDismissed(true)}
+              className="shrink-0 text-yellow-200 hover:text-white underline text-xs"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
       <main className="flex-1">
         <Hero />
         <Stats />
         <Features />
         <HowItWorks />
         <RequestAccess />
-
-        {error === "not_approved" && !dismissed && (
-          <div className="mx-auto max-w-lg px-6 mb-12">
-            <div className="rounded-xl border border-yellow-500/30 bg-yellow-500/10 px-5 py-4 flex items-center justify-between gap-3 text-sm text-yellow-400">
-              <p>
-                Your account hasn’t been approved yet. If you’ve already
-                requested access, we’ll activate it soon. Otherwise, request
-                access below.
-              </p>
-              <button
-                onClick={() => setDismissed(true)}
-                className="shrink-0 text-yellow-300 hover:text-white underline text-xs"
-              >
-                Dismiss
-              </button>
-            </div>
-          </div>
-        )}
       </main>
       <Footer />
     </div>

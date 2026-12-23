@@ -152,17 +152,18 @@ pnpm install
 
 # ⚙️ Environment Variables
 
-Create a `.env` file in the project root.
+Create a `.env.local` file in the project root (or copy `.env.local.example`).
 
 ```env
-VITE_API_URL=http://localhost:8080
-VITE_FRONTEND_URL=http://localhost:5173
+VITE_API_URL=http://localhost:8080/api
+VITE_AUTH_URL=http://localhost:8080/oauth2/authorization/google
 ```
 
 If using a deployed backend:
 
 ```env
-VITE_API_URL=https://your-backend-url.com
+VITE_API_URL=https://your-backend-url.com/api
+VITE_AUTH_URL=https://your-backend-url.com/oauth2/authorization/google
 ```
 
 ---
@@ -176,7 +177,7 @@ npm run dev
 Application will be available at
 
 ```
-http://localhost:5173
+http://localhost:3000
 ```
 
 ---

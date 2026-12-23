@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 
 const FEATURES = [
   {
@@ -19,7 +19,7 @@ const FEATURES = [
       </svg>
     ),
     title: "Daily Auto‑Sync",
-    description: "A background scheduler runs every morning at 3 AM, fetching new contests and pushing only the latest ones to your calendar.",
+    description: "A background scheduler runs every day at 3:00 AM UTC, fetching new contests and pushing only the latest ones to your calendar.",
     accent: "oklch(0.65 0.18 195)",
   },
   {

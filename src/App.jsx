@@ -8,6 +8,8 @@ const DashboardPage = React.lazy(() => import("./pages/Dashboard"));
 const ProfilePage = React.lazy(() => import("./pages/ProfilePage"));
 const AdminPage = React.lazy(() => import("./pages/AdminPage"));
 const AuthCallback = React.lazy(() => import("./pages/AuthCallback"));
+const PrivacyPage = React.lazy(() => import("./pages/PrivacyPage"));
+const TermsPage = React.lazy(() => import("./pages/TermsPage"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
 
 function PageLoader() {
@@ -29,6 +31,8 @@ function App() {
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

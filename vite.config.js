@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
   server: {
@@ -18,11 +18,8 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes("node_modules")) {
-            // Separate large vendor libs
-            if (id.includes("react-dom") || id.includes("react-router")) return "vendor";
             if (id.includes("framer-motion")) return "motion";
             if (id.includes("axios")) return "axios";
-            // Everything else from node_modules goes into "vendor"
             return "vendor";
           }
         },

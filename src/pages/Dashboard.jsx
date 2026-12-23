@@ -12,7 +12,6 @@ import { Skeleton } from "@/components/ui/index.jsx";
 
 import { api } from "@/lib/api";
 import { isLoggedIn } from "@/lib/auth";
-import { PLATFORM_CONFIG } from "@/lib/utils";
 
 function StatCard({ value, label, accent }) {
   return (
@@ -88,11 +87,25 @@ export default function DashboardPage() {
     setSyncing(true);
     setSyncMsg(null);
     try {
-      await api.triggerSync();
-      setSyncMsg({
-        type: "success",
-        text: "Synced successfully! Please check or refresh your Google Calendar.",
-      });
+      const data = await api.triggerSync();
+      const synced = data?.syncedCount ?? 0;
+      const failed = data?.failedCount ?? 0;
+      if (failed > 0) {
+        setSyncMsg({
+          type: "error",
+          text: `Synced ${synced} contest${synced !== 1 ? "s" : ""}, but ${failed} failed. Please try again later.`,
+        });
+      } else if (synced === 0) {
+        setSyncMsg({
+          type: "success",
+          text: "Your Google Calendar is already up to date.",
+        });
+      } else {
+        setSyncMsg({
+          type: "success",
+          text: `Synced ${synced} new contest${synced !== 1 ? "s" : ""} to your Google Calendar!`,
+        });
+      }
       setLastSynced(new Date());
     } catch (e) {
       const status = e.response?.status;
@@ -132,9 +145,10 @@ export default function DashboardPage() {
   }, [contests, search, platform]);
 
   const totalContests = contests.length;
-  const soonCount = contests.filter(
-    (c) => new Date(c.startTime) - new Date() < 86400000 * 2
-  ).length;
+  const soonCount = contests.filter((c) => {
+    const diff = new Date(c.startTime) - Date.now();
+    return diff >= 0 && diff < 86400000 * 2;
+  }).length;
   const platformCount = Object.keys(platformCounts).length;
 
   return (
@@ -220,9 +234,9 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Welcome banner — shown when user has no enabled platforms yet */}
+        {/* Welcome banner — shown only when loaded cleanly with no contests */}
         <AnimatePresence>
-          {!loading && contests.length === 0 && (
+          {!loading && !error && contests.length === 0 && (
             <motion.div
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -325,6 +339,16 @@ export default function DashboardPage() {
           <div className="space-y-3">
             {[...Array(6)].map((_, i) => <ContestSkeleton key={i} />)}
           </div>
+        ) : error && contests.length === 0 ? (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <Card className="py-16 text-center">
+              <h3 className="text-base font-semibold mb-1">Couldn't load contests</h3>
+              <p className="text-sm text-muted-foreground mb-4">{error}</p>
+              <Button variant="outline" size="sm" onClick={loadContests}>
+                Try again
+              </Button>
+            </Card>
+          </motion.div>
         ) : contests.length === 0 ? (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <Card className="py-16 text-center">

@@ -10,7 +10,8 @@ export default function RequestAccess() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!email.includes("@")) {
+    const trimmed = email.trim();
+    if (!trimmed.includes("@")) {
       setMessage("Please enter a valid email address.");
       setStatus("error");
       return;
@@ -23,18 +24,20 @@ export default function RequestAccess() {
     const timeoutId = setTimeout(() => controller.abort(), 30000);
 
     try {
-      const data = await publicPost("/request-access", { email }, controller.signal);
-      setMessage(data?.message || "Request received! We'll activate your account within 12 hours.");
+      const data = await publicPost("/request-access", { email: trimmed }, controller.signal);
+      setMessage(data?.message || "If your email is eligible, you'll hear from us shortly.");
       setStatus("success");
       setEmail("");
     } catch (e) {
       if (e.name === "AbortError") {
         setMessage("Request timed out. Please try again.");
+      } else if (e.status === 400) {
+        setMessage("Please enter a valid email address.");
+      } else if (e.status === 429) {
+        setMessage(e.message || "Too many requests. Please try again later.");
       } else {
         setMessage(
-          e.message === "HTTP 400" ? "Invalid email address." :
-          e.message === "HTTP 409" ? "This email is already registered or already requested." :
-          "Network error. The server might be temporarily unavailable. Please try again in a moment."
+          e.message || "Network error. The server might be temporarily unavailable. Please try again in a moment."
         );
       }
       setStatus("error");

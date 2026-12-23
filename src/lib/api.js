@@ -1,8 +1,10 @@
 import axios from "axios";
 import { getToken, clearToken } from "./auth";
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || "";
+
 const client = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: API_BASE_URL,
   timeout: 15000,
 });
 
@@ -19,24 +21,40 @@ client.interceptors.response.use(
   (err) => {
     if (err.response?.status === 401) {
       clearToken();
-      window.location.href = "/";
+      if (window.location.pathname !== "/") {
+        window.location.replace("/");
+      }
     }
     return Promise.reject(err);
   }
 );
 
 /**
- * Unauthenticated POST helper.  Pass an optional AbortSignal to cancel.
+ * Unauthenticated POST helper. Parses backend JSON error bodies cleanly.
  */
 export async function publicPost(path, body, signal) {
-  const res = await fetch(`${import.meta.env.VITE_API_URL}${path}`, {
+  if (!API_BASE_URL) {
+    throw new Error("API URL is not configured (set VITE_API_URL in .env.local).");
+  }
+  const res = await fetch(`${API_BASE_URL}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
     signal,
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+  if (!res.ok) {
+    const err = new Error(data?.error || data?.message || `HTTP ${res.status}`);
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
+  return data;
 }
 
 // Longer timeout for contest endpoints — parallel fetches on cold caches

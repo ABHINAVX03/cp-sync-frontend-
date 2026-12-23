@@ -2,6 +2,25 @@ const TOKEN_KEY = "cpsync_jwt";
 
 let _token = null;
 
+function decodeJwtPayload(token) {
+  if (!token || typeof token !== "string") return null;
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  try {
+    // Convert Base64URL to standard Base64 with proper padding and UTF-8 decoding.
+    let base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    while (base64.length % 4 !== 0) {
+      base64 += "=";
+    }
+    const binary = atob(base64);
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    const json = new TextDecoder().decode(bytes);
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+}
+
 export function saveToken(token) {
   _token = token;
   if (token) {
@@ -21,42 +40,27 @@ export function clearToken() {
 }
 
 export function isLoggedIn() {
-  const token = getToken();
-  if (!token) return false;
-  try {
-    const payload = JSON.parse(atob(token.split(".")[1]));
-    return payload.exp * 1000 > Date.now();
-  } catch {
-    return false;
-  }
+  const payload = decodeJwtPayload(getToken());
+  return Boolean(payload && typeof payload.exp === "number" && payload.exp * 1000 > Date.now());
 }
 
 export function getLoginUrl() {
-  return import.meta.env.VITE_AUTH_URL;
+  const url = import.meta.env.VITE_AUTH_URL;
+  if (!url) {
+    throw new Error("VITE_AUTH_URL is not configured.");
+  }
+  return url;
 }
 
 export function getUserEmail() {
-  const token = getToken();
-  if (!token) return null;
-  try {
-    const payload = JSON.parse(atob(token.split(".")[1]));
-    return payload.email || null;
-  } catch {
-    return null;
-  }
+  const payload = decodeJwtPayload(getToken());
+  return payload?.email || null;
 }
 
 /**
- * Check if the current user is an admin by reading the `role` claim from the JWT.
- * The backend now includes `"role": "ADMIN"` for the admin user.
+ * UI-only check for admin navigation; backend enforces admin email authorization.
  */
 export function isAdmin() {
-  const token = getToken();
-  if (!token) return false;
-  try {
-    const payload = JSON.parse(atob(token.split(".")[1]));
-    return payload.role === "ADMIN";
-  } catch {
-    return false;
-  }
+  const payload = decodeJwtPayload(getToken());
+  return payload?.role === "ADMIN";
 }

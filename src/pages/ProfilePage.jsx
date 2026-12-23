@@ -61,16 +61,27 @@ export default function ProfilePage() {
 
   async function togglePlatform(platform, enabled) {
     const current = new Set(profile.enabledPlatforms);
-    if (enabled) current.add(platform);
-    else current.delete(platform);
+    if (enabled) {
+      current.add(platform);
+    } else {
+      if (current.size <= 1 && current.has(platform)) {
+        setError("At least one platform must stay enabled.");
+        return;
+      }
+      current.delete(platform);
+    }
 
     setSaving(true);
+    setError(null);
     try {
       const updated = await api.updatePlatforms(Array.from(current));
       setProfile(updated);
       flashSaved();
     } catch (e) {
-      setError(e.response?.data?.error || e.message);
+      const detail = Array.isArray(e.response?.data?.detail)
+        ? e.response.data.detail.join(", ")
+        : null;
+      setError(detail || e.response?.data?.error || e.message);
     } finally {
       setSaving(false);
     }
@@ -105,7 +116,7 @@ export default function ProfilePage() {
     setDeleteLoading(true);
     setDeleteError("");
     try {
-      await api.deleteAccount(deleteEmail);
+      await api.deleteAccount(deleteEmail.trim());
       clearToken();
       navigate("/", { replace: true });
     } catch (e) {
@@ -117,7 +128,9 @@ export default function ProfilePage() {
     }
   }
 
-  const emailMatches = deleteEmail === profile?.email;
+  const emailMatches =
+    Boolean(profile?.email) &&
+    deleteEmail.trim().toLowerCase() === profile.email.trim().toLowerCase();
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -199,7 +212,7 @@ export default function ProfilePage() {
                     <p className="text-sm font-semibold mb-0.5">Daily auto-sync</p>
                     <p className="text-xs text-muted-foreground">
                       {profile.active
-                        ? "Contests sync to your calendar every day at 3 AM."
+                        ? "Contests sync to your calendar every day at 3:00 AM UTC."
                         : "Sync is paused. Your calendar won't update."}
                     </p>
                   </div>
@@ -230,6 +243,7 @@ export default function ProfilePage() {
                 {ALL_PLATFORMS.map((p) => {
                   const config = PLATFORM_CONFIG[p];
                   const enabled = profile.enabledPlatforms.includes(p);
+                  const isLastEnabled = enabled && profile.enabledPlatforms.length <= 1;
                   return (
                     <div
                       key={p}
@@ -248,7 +262,9 @@ export default function ProfilePage() {
                         <div>
                           <p className="text-sm font-medium">{config.label}</p>
                           {enabled && (
-                            <p className="text-xs text-green-400/80">Syncing</p>
+                            <p className="text-xs text-green-400/80">
+                              {isLastEnabled ? "Required (at least one)" : "Syncing"}
+                            </p>
                           )}
                         </div>
                       </div>
@@ -263,7 +279,7 @@ export default function ProfilePage() {
                         </span>
                         <Switch
                           checked={enabled}
-                          disabled={saving}
+                          disabled={saving || isLastEnabled}
                           onCheckedChange={(val) => togglePlatform(p, val)}
                           label={`Toggle ${config.label}`}
                         />
@@ -339,6 +355,9 @@ export default function ProfilePage() {
                         Cancel
                       </Button>
                     </div>
+                    <Button variant="ghost" size="sm" onClick={handleLogout} className="w-full">
+                      Sign out instead
+                    </Button>
                   </div>
                 )}
               </CardContent>

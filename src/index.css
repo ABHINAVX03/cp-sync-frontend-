@@ -102,8 +102,7 @@
 .platform-badge {
   color: var(--p-color);
   background: var(--p-bg);
-  border: 1px solid var(--p-color);
-  border-opacity: 0.3;
+  border: 1px solid color-mix(in oklch, var(--p-color) 30%, transparent);
 }
 
 /* Animated gradient border for cards */
